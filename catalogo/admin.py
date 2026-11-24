@@ -46,10 +46,17 @@ class ProductoAdmin(admin.ModelAdmin):
     @admin.display(description="Estado de Stock")
     def alerta_stock(self, obj):
         if obj.stock_actual == 0:
-            return format_html('<span style="color: red; font-weight: bold;">AGOTADO (0)</span>')
+            color, etiqueta = "red", "AGOTADO"
         elif obj.stock_actual <= obj.stock_minimo:
-            return format_html('<span style="color: orange; font-weight: bold;">STOCK BAJO ({})</span>', obj.stock_actual)
-        return format_html('<span style="color: green; font-weight: bold;">NORMAL ({})</span>', obj.stock_actual)
+            color, etiqueta = "orange", "STOCK BAJO"
+        else:
+            color, etiqueta = "green", "NORMAL"
+        return format_html(
+            '<span style="color: {}; font-weight: bold;">{} ({})</span>',
+            color,
+            etiqueta,
+            obj.stock_actual,
+        )
 
 
 @admin.register(MovimientoInventario)

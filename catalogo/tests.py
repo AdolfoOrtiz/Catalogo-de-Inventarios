@@ -1,9 +1,12 @@
+from django.contrib import admin
 from django.contrib.auth.models import User
+from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework.authtoken.models import Token
 from decimal import Decimal
+from catalogo.admin import ProductoAdmin
 from catalogo.models import Categoria, Proveedor, Producto, MovimientoInventario
 
 
@@ -226,3 +229,78 @@ class CatalogoAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.producto.refresh_from_db()
         self.assertEqual(self.producto.stock_actual, 17)
+
+
+class ProductoAdminTests(TestCase):
+    def setUp(self):
+        self.superuser = User.objects.create_superuser(
+            username="admin_test",
+            email="admin_test@example.com",
+            password="AdminPassword123!"
+        )
+        self.categoria = Categoria.objects.create(
+            codigo="CAT-ADM",
+            nombre="Categoría Admin",
+            descripcion="Categoría para pruebas de admin"
+        )
+        self.proveedor = Proveedor.objects.create(
+            nombre_empresa="Proveedor Admin S.A.",
+            rfc_o_identificacion="ADM123456ABC",
+            contacto_nombre="Ana López",
+            email="ana@provadmin.com",
+            telefono="5559876543"
+        )
+        self.producto_agotado = Producto.objects.create(
+            sku="SKU-ADM-000",
+            nombre="Producto Agotado",
+            precio=Decimal("100.00"),
+            costo=Decimal("50.00"),
+            stock_actual=0,
+            stock_minimo=5,
+            categoria=self.categoria,
+            proveedor=self.proveedor
+        )
+        self.producto_bajo = Producto.objects.create(
+            sku="SKU-ADM-001",
+            nombre="Producto Stock Bajo",
+            precio=Decimal("200.00"),
+            costo=Decimal("100.00"),
+            stock_actual=2,
+            stock_minimo=5,
+            categoria=self.categoria,
+            proveedor=self.proveedor
+        )
+        self.producto_normal = Producto.objects.create(
+            sku="SKU-ADM-002",
+            nombre="Producto Normal",
+            precio=Decimal("300.00"),
+            costo=Decimal("150.00"),
+            stock_actual=10,
+            stock_minimo=5,
+            categoria=self.categoria,
+            proveedor=self.proveedor
+        )
+        self.model_admin = ProductoAdmin(Producto, admin.site)
+
+    def test_alerta_stock_renderiza_todos_los_estados(self):
+        self.assertEqual(
+            self.model_admin.alerta_stock(self.producto_agotado),
+            '<span style="color: red; font-weight: bold;">AGOTADO (0)</span>',
+        )
+        self.assertEqual(
+            self.model_admin.alerta_stock(self.producto_bajo),
+            '<span style="color: orange; font-weight: bold;">STOCK BAJO (2)</span>',
+        )
+        self.assertEqual(
+            self.model_admin.alerta_stock(self.producto_normal),
+            '<span style="color: green; font-weight: bold;">NORMAL (10)</span>',
+        )
+
+    def test_changelist_producto_con_stock_cero_responde_200(self):
+        self.client.force_login(self.superuser)
+        url = reverse("admin:catalogo_producto_changelist")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "AGOTADO (0)")
+        self.assertContains(response, "STOCK BAJO (2)")
+        self.assertContains(response, "NORMAL (10)")
