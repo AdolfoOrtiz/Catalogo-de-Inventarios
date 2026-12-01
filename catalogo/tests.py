@@ -48,9 +48,7 @@ class CatalogoAPITests(APITestCase):
             proveedor=self.proveedor
         )
 
-    # ==========================
     # TESTS DE AUTENTICACIÓN
-    # ==========================
     def test_register_user(self):
         self.client.credentials()  # Desautenticar
         data = {
@@ -88,9 +86,7 @@ class CatalogoAPITests(APITestCase):
         # El token debe haber sido eliminado
         self.assertFalse(Token.objects.filter(key=self.token.key).exists())
 
-    # ==========================
     # TESTS DE CATEGORÍAS
-    # ==========================
     def test_list_categorias(self):
         response = self.client.get("/api/categorias/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -106,9 +102,7 @@ class CatalogoAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["codigo"], "CAT-NEW")
 
-    # ==========================
     # TESTS DE PROVEEDORES
-    # ==========================
     def test_create_proveedor(self):
         data = {
             "nombre_empresa": "Distribuidor Alfa S.A.",
@@ -121,9 +115,7 @@ class CatalogoAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["rfc_o_identificacion"], "ALF990101XYZ")
 
-    # ==========================
     # TESTS DE PRODUCTOS (NESTED & FILTERS)
-    # ==========================
     def test_create_producto_with_nested_response(self):
         data = {
             "sku": "SKU-TEST-002",
@@ -175,9 +167,7 @@ class CatalogoAPITests(APITestCase):
         self.assertEqual(response_action.status_code, status.HTTP_200_OK)
         self.assertEqual(response_action.data["count"], 1)
 
-    # ==========================
     # TESTS DE MOVIMIENTOS Y EXISTENCIAS
-    # ==========================
     def test_movimiento_entrada(self):
         data = {
             "producto": self.producto.id,

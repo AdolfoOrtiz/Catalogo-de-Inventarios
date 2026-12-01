@@ -21,9 +21,7 @@ from catalogo.serializers import (
 )
 
 
-# ==========================================
 # VISTAS DE USUARIOS Y ROLES (ADMIN / DRF)
-# ==========================================
 
 class UserViewSet(viewsets.ModelViewSet):
     """
@@ -43,9 +41,7 @@ class GroupViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
 
-# ==========================================
 # ENDPOINTS DE AUTENTICACIÓN
-# ==========================================
 
 class CustomAuthToken(ObtainAuthToken):
     """
@@ -155,9 +151,7 @@ class LogoutAPIView(APIView):
         return self.post(request, *args, **kwargs)
 
 
-# ==========================================
 # VIEWSETS DEL CATÁLOGO DE INVENTARIO
-# ==========================================
 
 class CategoriaViewSet(viewsets.ModelViewSet):
     """

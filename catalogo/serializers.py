@@ -7,9 +7,7 @@ from django.db import transaction
 from .models import Categoria, Proveedor, Producto, MovimientoInventario
 
 
-# ==========================================
 # SERIALIZERS DE USUARIOS Y AUTENTICACIÓN
-# ==========================================
 
 class UserSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
@@ -121,9 +119,7 @@ class MeUserUpdateSerializer(serializers.ModelSerializer):
         return instance
 
 
-# ==========================================
 # SERIALIZERS AUXILIARES (ANIDADOS)
-# ==========================================
 
 class CategoriaNestedSerializer(serializers.ModelSerializer):
     """Serializer anidado para mostrar datos resumidos de la categoría."""
@@ -146,9 +142,7 @@ class ProductoNestedSerializer(serializers.ModelSerializer):
         fields = ['id', 'sku', 'nombre', 'precio', 'stock_actual', 'activo']
 
 
-# ==========================================
 # SERIALIZERS PRINCIPALES DEL CATÁLOGO
-# ==========================================
 
 class CategoriaSerializer(serializers.ModelSerializer):
     total_productos = serializers.IntegerField(source='productos.count', read_only=True)
@@ -197,11 +191,7 @@ class ProveedorSerializer(serializers.ModelSerializer):
 
 
 class ProductoSerializer(serializers.ModelSerializer):
-    """
-    Serializer para Producto.
-    Acepta IDs de 'categoria' y 'proveedor' para creación y actualización (escritura).
-    Expone objetos anidados 'categoria_detalle' y 'proveedor_detalle' para consulta (lectura).
-    """
+    
     categoria = serializers.PrimaryKeyRelatedField(
         queryset=Categoria.objects.all(),
         required=True
@@ -257,7 +247,7 @@ class ProductoSerializer(serializers.ModelSerializer):
         costo = attrs.get('costo')
         precio = attrs.get('precio')
         if costo is not None and precio is not None and costo > precio:
-            # Advertencia lógica: aunque en algunos negocios ocurre, se suele validar o registrar
+            
             pass
         return attrs
 
