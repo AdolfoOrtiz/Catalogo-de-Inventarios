@@ -125,14 +125,14 @@ class CategoriaNestedSerializer(serializers.ModelSerializer):
     """Serializer anidado para mostrar datos resumidos de la categoría."""
     class Meta:
         model = Categoria
-        fields = ['id', 'codigo', 'nombre']
+        fields = ['codigo', 'nombre']
 
 
 class ProveedorNestedSerializer(serializers.ModelSerializer):
-    """Serializer anidado para mostrar datos resumidos del proveedor."""
+    """Serializer anidado para mostrar únicamente el nombre del proveedor."""
     class Meta:
         model = Proveedor
-        fields = ['id', 'nombre_empresa', 'contacto_nombre', 'email', 'telefono']
+        fields = ['nombre_empresa']
 
 
 class ProductoNestedSerializer(serializers.ModelSerializer):
@@ -194,12 +194,14 @@ class ProductoSerializer(serializers.ModelSerializer):
     
     categoria = serializers.PrimaryKeyRelatedField(
         queryset=Categoria.objects.all(),
-        required=True
+        required=True,
+        write_only=True
     )
     proveedor = serializers.PrimaryKeyRelatedField(
         queryset=Proveedor.objects.all(),
         required=False,
-        allow_null=True
+        allow_null=True,
+        write_only=True
     )
     # Serializers anidados de lectura
     categoria_detalle = CategoriaNestedSerializer(source='categoria', read_only=True)
@@ -330,3 +332,4 @@ class MovimientoInventarioSerializer(serializers.ModelSerializer):
             )
 
         return movimiento
+

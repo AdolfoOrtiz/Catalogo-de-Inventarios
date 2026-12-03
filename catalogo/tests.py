@@ -132,10 +132,51 @@ class CatalogoAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["sku"], "SKU-TEST-002")
         # Verificar serialización anidada
+        self.assertNotIn("categoria", response.data)
         self.assertIn("categoria_detalle", response.data)
+        self.assertNotIn("id", response.data["categoria_detalle"])
+        self.assertEqual(response.data["categoria_detalle"]["codigo"], self.categoria.codigo)
         self.assertEqual(response.data["categoria_detalle"]["nombre"], self.categoria.nombre)
+        self.assertNotIn("proveedor", response.data)
         self.assertIn("proveedor_detalle", response.data)
-        self.assertEqual(response.data["proveedor_detalle"]["nombre_empresa"], self.proveedor.nombre_empresa)
+        self.assertEqual(
+            response.data["proveedor_detalle"],
+            {"nombre_empresa": self.proveedor.nombre_empresa},
+        )
+
+    def test_retrieve_producto_hides_categoria_id_and_shows_only_proveedor_name(self):
+        response = self.client.get(f"/api/productos/{self.producto.id}/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn("categoria", response.data)
+        self.assertEqual(
+            response.data["categoria_detalle"],
+            {
+                "codigo": self.categoria.codigo,
+                "nombre": self.categoria.nombre,
+            },
+        )
+        self.assertNotIn("proveedor", response.data)
+        self.assertEqual(
+            response.data["proveedor_detalle"],
+            {"nombre_empresa": self.proveedor.nombre_empresa},
+        )
+
+    def test_retrieve_producto_without_proveedor(self):
+        producto_sin_proveedor = Producto.objects.create(
+            sku="SKU-SIN-PROV",
+            nombre="Cable HDMI",
+            precio=Decimal("150.00"),
+            costo=Decimal("70.00"),
+            stock_actual=5,
+            stock_minimo=2,
+            categoria=self.categoria,
+            proveedor=None,
+        )
+        response = self.client.get(f"/api/productos/{producto_sin_proveedor.id}/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn("categoria", response.data)
+        self.assertNotIn("proveedor", response.data)
+        self.assertIsNone(response.data["proveedor_detalle"])
 
     def test_filter_and_search_productos(self):
         # Crear un producto de baja existencia
